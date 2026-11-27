@@ -1,9 +1,9 @@
-# IEPNB - Tools (v2.1.4) 🌍
+# IEPNB - Tools (v2.2.0) 🌍
 
 **IEPNB - Tools** es el complemento de QGIS de la Dirección General de Biodiversidad, Bosques y Desertificación (MITECO) para consultar los datos del Inventario Español del Patrimonio Natural y la Biodiversidad (IEPNB) mediante servicios interoperables con el Sistema Integrado de Información de la Biodiversidad (SIIB), y para analizar el territorio con imágenes **Copernicus / Sentinel-2** (series temporales, firmas espectrales e imágenes) sin salir de QGIS.
 
 [![QGIS](https://img.shields.io/badge/QGIS-3.22%2B%20%7C%204.x-green?style=flat-square&logo=qgis)](https://qgis.org/)
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-2.1.4-informational?style=flat-square)](#-historial-de-versiones-changelog)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-2.2.0-informational?style=flat-square)](#-historial-de-versiones-changelog)
 [![MITECO Oficial](https://img.shields.io/badge/Oficial-MITECO-blue?style=flat-square)](https://www.miteco.gob.es/)
 
 ## 📌 Índice de contenidos
@@ -51,7 +51,12 @@ Haz clic en la imagen para ver el funcionamiento del plugin en YouTube:
 
 ## ✨ Novedades y arquitectura
 
-**Lo último (v2.1.4):**
+**Lo último (v2.2.0):**
+
+- 🗂️ **Catálogo de servicios revisado:** auditoría de todas las capas. Se retira la de Hábitat Art. 12 y se completa *[IGN] PNOA Histórico* (PNOA10, LIDAR Expedita, Campo de Cartagena y huellas de vuelos), hasta **360 capas**. El Vuelo Interministerial se carga ahora correctamente.
+- 🔬 **Firma Espectral más fiable:** la comparación con las referencias combina forma y brillo, muestra las 3 más parecidas y avisa cuando el resultado no es concluyente.
+
+**En la v2.1.4:**
 
 - 🔧 **Identificación más fiable:** corregido el agrupamiento de resultados por municipio y provincia (antes se fundían en uno por provincia o CCAA) y descartados los *minicruces* con colindantes. Afecta al corte, al informe y al CSV. Ver [Módulo 1](#-módulo-1-identificar).
 - 📅 **Selector de fecha rediseñado** en Firma Espectral y Ver Imagen, con **línea temporal** de las imágenes Sentinel-2 disponibles y su nubosidad.
@@ -116,7 +121,7 @@ Núcleo del análisis espacial: define una zona de estudio y el plugin consulta 
 
 ENP, Red Natura 2000 (ZEC y ZEPA), Montes de Utilidad Pública, Vías Pecuarias, IBAs, Áreas Marinas Protegidas (RAMPE), malla de riqueza de especies y Convenios Internacionales (MAB, RAMSAR, OSPAR, ZEPIM, Geoparques). Incluye también el análisis de masas de agua mediante OGC API Features y el cruce con provincias y términos municipales.
 
-**Cómo se cuentan los resultados** *(v2.1.4)*
+**Cómo se cuentan los resultados** *(desde la v2.1.4)*
 
 - Cada entidad es **un resultado propio**: cada municipio, cada provincia, cada CCAA y cada espacio protegido aparecen por separado en las capas de corte, el informe y el CSV. Los fragmentos de una misma entidad se unen en uno solo.
 - Solo cuentan los **cruces reales**: un simple roce de límites con un colindante, o una astilla de milímetros por redondeo de coordenadas, se ignora. Para los polígonos se exige al menos 1 m² y 1 m de ancho medio; para las líneas (p. ej. vías pecuarias), un tramo de al menos 1 m.
