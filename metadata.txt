@@ -55,7 +55,7 @@ about=Herramienta técnica de la Dirección General de Biodiversidad, Bosques y 
 
  Soporte: buzon-bdatos@miteco.es
 
-version=2.1.4
+version=2.2.0
 author=IEPNB - MITECO
 email=buzon-bdatos@miteco.es
 tracker=https://github.com/SIIB-MITECO/IEPNB-Tools/issues
@@ -63,7 +63,17 @@ repository=https://github.com/SIIB-MITECO/IEPNB-Tools
 homepage=https://plugins.qgis.org/plugins/IEPNB_Tools/
 tags=biodiversidad,biodiversity,species,especies,conservation,miteco,iepnb,eidos,enp,rn2000,mup,wms,pnoa,copernicus,sentinel-2,sentinel,ndvi,vegetation-index,spectral-indices,time-series,cdse,analysis,reports,informes,spain,españa,etrs89,recan95,eikos,streetview,environment,nature,lulucf,calidad-ambiental,costas,qgis4
 changelog=
+ Versión 2.2:
+     - Catálogo EIKOS - Cambios Anuales de Vegetación: las "Ganancias de Vegetación" quedan solo para 2021 y 2024 (2022 y 2023 no existen en el servicio); las "Pérdidas" se mantienen todas (2021-2024).
+     - Firma espectral: la comparación con las referencias combina ahora la forma de la firma (ángulo espectral, SAM) con el brillo (error cuadrático medio). Antes solo contaba la forma y un píxel oscuro y plano podía salir como "nieve".
+     - Firma espectral: se muestran las 3 referencias más parecidas con su porcentaje (el detalle de forma y brillo de todas aparece al pasar el ratón) en lugar de solo la primera.
+     - Firma espectral: avisos de fiabilidad cuando la reflectancia es muy baja (sombra, agua profunda), cuando ninguna referencia se parece bien o cuando las dos primeras difieren en menos de 8 puntos.
+     - Servicios Web: la capa "Vuelo Interministerial (1973-1986)" se carga ahora con EPSG:25830 y el estilo "default" enviado tal cual (como al añadirla a mano en QGIS), porque con EPSG:4326 y estilo vacío no se visualizaba. El catálogo admite ahora, por capa, las claves opcionales "crs" y "estilo_literal".
+     - Catálogo (auditoría de servicios): se elimina "Distribución de Hábitat Artículo 12 (2007-2012)", que ya no existe en el servicio de ecosistemas.
+     - Catálogo [IGN] PNOA Histórico: se incorporan las 12 capas del servicio que faltaban (PNOA10 Galicia 2018, Madrid 2016/2013/2009, Castilla-La Mancha 2007 e Illes Balears 2008; PNOA LIDAR Expedita 2023, 2024 y 2025; Campo de Cartagena provisionales 2022; y las dos capas de consulta de huellas de vuelos, que cargan con su estilo visible). El servicio queda completo (38 capas).
+
  Versión 2.1.4:
+     - Catálogo: la categoría "Mapa Forestal Español (Foto Fija MFE)" pasa a llamarse "Mapa Forestal de España (MFE)", tanto en Servicios Web como en el botón BDN de la barra inferior.
      - Manual de uso actualizado a la versión 2.1.4 (Manual_IEPNB_Tools_v2.1.4.pdf) y enlace del botón de ayuda actualizado.
      - Menú de ayuda: el vídeo de demostración apunta ahora al vídeo actualizado de YouTube y aparece el botón con el vídeo de cómo crear la cuenta de Copernicus.
      - Identificación y corte: se descartan los 'minicruces'. Al usar el término municipal de un municipio como área de estudio aparecían también los colindantes, porque un simple roce de límites (o una astilla de milímetros por redondeo de coordenadas) contaba como intersección. Ahora solo se consideran cruces reales: polígonos con al menos 1 m² y 1 m de ancho medio, líneas con al menos 1 m de tramo; los roces de borde se ignoran. Afecta a la consulta, a las capas de corte, al informe y al CSV.

@@ -251,10 +251,12 @@ class ServicesIEPNBTab(QWidget):
             data["layers"],
             item.text(0),
             data.get("type", "wms"),
-            style_name  # <-- Aquí pasamos el estilo
+            style_name,  # <-- Aquí pasamos el estilo
+            crs=data.get("crs"),  # CRS propio de la capa (opcional, anula la asignación automática)
+            estilo_literal=data.get("estilo_literal", False)  # True: enviar el estilo tal cual, aunque sea "default"
         )
 
-    def load_service_layer(self, url, layer_name, title, srv_type, style_name=""):
+    def load_service_layer(self, url, layer_name, title, srv_type, style_name="", crs=None, estilo_literal=False):
         base_url = url.split('?')[0]
 
         # --- 1. ASIGNACIÓN DE CRS INTELIGENTE ---
@@ -264,11 +266,13 @@ class ServicesIEPNBTab(QWidget):
             crs_code = "EPSG:25830"
         else:
             crs_code = "EPSG:4326"
+        if crs:  # la capa del catálogo fija su propio CRS
+            crs_code = crs
 
         # --- 2. EL AJUSTE DEL ESTILO (La clave del éxito) ---
         # Si el config.py dice "default", lo convertimos a cadena vacía
         # para que la URI final quede como '&styles&', igual que el QGIS nativo.
-        if style_name == "default":
+        if style_name == "default" and not estilo_literal:
             style_name = ""
 
         # --- 3. CONSTRUCCIÓN DE LA URI EXACTA ---

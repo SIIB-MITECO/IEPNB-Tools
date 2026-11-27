@@ -109,13 +109,12 @@ CATALOGO_WMS = {
         "ZEPIM": {"url": f"{BASE_GEOSERVER}/convenio_internacional/wms", "layers": "ZEPIM"},
         "Geoparque": {"url": f"{BASE_GEOSERVER}/convenio_internacional/wms", "layers": "GEOPARQUE"}
     },
-    "[IEPNB] Mapa Forestal Español (Foto Fija MFE)": {
+    "[IEPNB] Mapa Forestal de España (MFE)": {
         "MFE - Tipo de Bosque": {"url": f"{BASE_GEOSERVER}/foto_fija_mfe/wms", "layers": "ff_tipo_bosque"},
         "MFE - Uso": {"url": f"{BASE_GEOSERVER}/foto_fija_mfe/wms", "layers": "ff_uso"},
         "MFE - Formación arbolada": {"url": f"{BASE_GEOSERVER}/foto_fija_mfe/wms", "layers": "ff_form_arbolada"}
     },
     "[IEPNB] Ecosistemas, Hábitats y Paisaje": {
-        "Distribución de Hábitat Artículo 12 (2007-2012)": {"url": f"{BASE_GEOSERVER}/ecosistemas/wms", "layers": "habitats_art12_2007_2012"},
         "Distribución de Hábitat Artículo 17 (2013-2018)": {"url": f"{BASE_GEOSERVER}/ecosistemas/wms", "layers": "habitats_art17_2013_2018"},
         "Rangos de Hábitat Artículo 17 (2013-2018)": {"url": f"{BASE_GEOSERVER}/ecosistemas/wms", "layers": "rangos_habitat_art17_2013_2018"},
         "Humedales y Turberas (BCAM2)": {"url": f"{BASE_GEOSERVER}/ecosistemas/wms", "layers": "hum_turb_bcam2"},
@@ -164,9 +163,7 @@ CATALOGO_WMS = {
         "Pérdidas de Vegetación 2024": {"url": f"{BASE_GEOSERVER}/cambios_anuales_vegetacion/wms", "layers": "cambios_or_2024_perdidas"},
         "Ganancias de Vegetación 2024": {"url": f"{BASE_GEOSERVER}/cambios_anuales_vegetacion/wms", "layers": "cambios_or_2024_ganancias"},
         "Pérdidas de Vegetación 2023": {"url": f"{BASE_GEOSERVER}/cambios_anuales_vegetacion/wms", "layers": "cambios_or_2023_perdidas"},
-        "Ganancias de Vegetación 2023": {"url": f"{BASE_GEOSERVER}/cambios_anuales_vegetacion/wms", "layers": "cambios_or_2023_ganancias"},
         "Pérdidas de Vegetación 2022": {"url": f"{BASE_GEOSERVER}/cambios_anuales_vegetacion/wms", "layers": "cambios_or_2022_perdidas"},
-        "Ganancias de Vegetación 2022": {"url": f"{BASE_GEOSERVER}/cambios_anuales_vegetacion/wms", "layers": "cambios_or_2022_ganancias"},
         "Pérdidas de Vegetación 2021": {"url": f"{BASE_GEOSERVER}/cambios_anuales_vegetacion/wms", "layers": "cambios_or_2021_perdidas"},
         "Ganancias de Vegetación 2021": {"url": f"{BASE_GEOSERVER}/cambios_anuales_vegetacion/wms", "layers": "cambios_or_2021_ganancias"}
     },
@@ -596,11 +593,23 @@ CATALOGO_WMS = {
         "PNOA 2006": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "PNOA2006"},
         "PNOA 2005": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "PNOA2005"},
         "PNOA 2004": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "PNOA2004"},
-        "Vuelo Interministerial (1973-1986)": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "Interministerial_1973-1986"},
+        "Vuelo Interministerial (1973-1986)": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "Interministerial_1973-1986", "crs": "EPSG:25830", "styles": "default", "estilo_literal": True},
         "Vuelo Nacional (1981-1986)": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "Nacional_1981-1986"},
         "Vuelo OLISTAT (1997-1998)": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "OLISTAT"},
         "Vuelo SIGPAC (1997-2003)": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "SIGPAC"},
-        "Vuelo Americano Serie B (1956-1957)": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "AMS_1956-1957"}
+        "Vuelo Americano Serie B (1956-1957)": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "AMS_1956-1957"},
+        "PNOA10 Galicia 2018": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "pnoa10_2018"},
+        "PNOA10 Madrid 2016": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "pnoa10_2016"},
+        "PNOA10 Madrid 2013": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "pnoa10_2013"},
+        "PNOA10 Madrid 2009": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "pnoa10_2009"},
+        "PNOA10 Castilla-La Mancha 2007": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "pnoa10_2007"},
+        "PNOA10 Illes Balears 2008": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "pnoa10_2008"},
+        "PNOA LIDAR Expedita 2025": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "OrtoExpeditaLIDAR2025"},
+        "PNOA LIDAR Expedita 2024": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "OrtoExpeditaLIDAR2024"},
+        "PNOA LIDAR Expedita 2023": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "OrtoExpeditaLIDAR2023"},
+        "Campo de Cartagena provisionales 2022": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "CampoCartagena"},
+        "Consultar ortoimágenes Expeditas LIDAR disponibles": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "infoExpeditasLIDAR", "styles": "estilo-visible-ExpeditaLIDAR"},
+        "Consultar ortoimágenes disponibles (huellas de vuelos)": {"url": "https://www.ign.es/wms/pnoa-historico", "layers": "infoVuelos", "styles": "estilo-visible"}
     },
     "[IGN] Redes de Transporte - Carreteras": {
         "Enlace de Carretera": {"url": BASE_IGN_TRANSPORTES, "layers": "TN.RoadTransportNetwork.RoadLink"},

@@ -230,7 +230,7 @@ class IepnbTools:
                   "[IEPNB] Erosión e Incendios Forestales (INES)",
                   "[IEPNB] Fauna, Flora y Recursos Genéticos",
                   "[IEPNB] Ecosistemas, Hábitats y Paisaje",
-                  "[IEPNB] Mapa Forestal Español (Foto Fija MFE)",
+                  "[IEPNB] Mapa Forestal de España (MFE)",
                   "[IEPNB] Convenios Internacionales",
                   "[IEPNB] Espacios Protegidos y Propiedad"]),
 

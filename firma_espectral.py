@@ -17,6 +17,7 @@ y consulta la reflectancia de todas sus bandas, mostrándola como una
 gráfica clásica de firma espectral (reflectancia vs longitud de onda).
 """
 
+import math
 import json
 from datetime import datetime, timedelta, timezone
 from functools import partial
@@ -889,10 +890,25 @@ def consultar_firma_espectral(token, lat, lon, fecha):
 # GRÁFICA
 # =====================================================================
 
+# Escala del error de brillo: con una diferencia media (RMSE) de 0,30 de
+# reflectancia entre dos firmas, la similitud de brillo es 0%.
+_RMSE_ESCALA = 0.30
+# Por debajo de esta reflectancia media la forma de la curva es poco fiable
+# (píxel muy oscuro: sombra, agua profunda, asfalto, nubes con sombra...).
+_REFLECTANCIA_BAJA = 0.04
+# Diferencia mínima (en puntos) entre la 1ª y la 2ª referencia para dar el
+# resultado por concluyente.
+_MARGEN_CONCLUYENTE = 8.0
+# Similitud combinada mínima para decir que una referencia "se parece".
+_SIMILITUD_MINIMA = 60.0
+
+
 def _similitud_sam(medido, referencia, bandas_ids):
-    """Similitud por ángulo espectral (Spectral Angle Mapper), expresada
-    como % (100% = misma forma exacta, independiente del brillo absoluto).
-    Es la métrica estándar en teledetección para comparar firmas espectrales."""
+    """Similitud de FORMA por ángulo espectral (Spectral Angle Mapper), en %.
+
+    Se calcula a partir del ángulo entre las dos firmas (0° = misma forma,
+    100% ; 90° = formas sin relación, 0%). Es independiente del brillo
+    absoluto, por eso se combina con la similitud de brillo (ver abajo)."""
     vec_a = [medido[b] for b in bandas_ids if b in medido and b in referencia]
     vec_b = [referencia[b] for b in bandas_ids if b in medido and b in referencia]
     if not vec_a:
@@ -903,7 +919,58 @@ def _similitud_sam(medido, referencia, bandas_ids):
     if norma_a == 0 or norma_b == 0:
         return 0.0
     coseno = max(-1.0, min(1.0, producto / (norma_a * norma_b)))
-    return coseno * 100
+    angulo = math.degrees(math.acos(coseno))
+    return max(0.0, 100.0 * (1.0 - angulo / 90.0))
+
+
+def _similitud_brillo(medido, referencia, bandas_ids):
+    """Similitud de BRILLO en %, a partir del error cuadrático medio (RMSE)
+    entre las dos firmas en reflectancia (0-1). 100% = mismos valores."""
+    pares = [(medido[b], referencia[b]) for b in bandas_ids if b in medido and b in referencia]
+    if not pares:
+        return 0.0
+    rmse = (sum((a - b) ** 2 for a, b in pares) / len(pares)) ** 0.5
+    return 100.0 * max(0.0, 1.0 - rmse / _RMSE_ESCALA)
+
+
+def _ranking_referencias(medido, referencias, bandas_ids):
+    """Ordena las referencias de más a menos parecida.
+
+    Devuelve una lista de diccionarios con: nombre, forma (SAM, %), brillo (%)
+    y combinada (%), que es la media geométrica de las dos: una referencia solo
+    puntúa alto si coincide en forma Y en brillo. Así una firma plana y oscura
+    ya no se confunde con la nieve, que tiene la misma forma pero mucho brillo."""
+    ranking = []
+    for nombre, info in referencias.items():
+        forma = _similitud_sam(medido, info["valores"], bandas_ids)
+        brillo = _similitud_brillo(medido, info["valores"], bandas_ids)
+        ranking.append({"nombre": nombre, "forma": forma, "brillo": brillo,
+                        "combinada": (forma * brillo) ** 0.5})
+    ranking.sort(key=lambda r: -r["combinada"])
+    return ranking
+
+
+def _avisos_fiabilidad(medido, ranking, bandas_ids):
+    """Textos de aviso cuando el resultado de la comparación no es fiable."""
+    avisos = []
+    valores = [medido[b] for b in bandas_ids if b in medido]
+    media = sum(valores) / len(valores) if valores else 0.0
+    # El agua es oscura por naturaleza: si coincide bien con su referencia no se avisa.
+    agua_clara = bool(ranking) and ranking[0]["nombre"] == "Agua" and ranking[0]["combinada"] >= 85
+    if media < _REFLECTANCIA_BAJA and not agua_clara:
+        avisos.append(
+            f"Reflectancia media muy baja ({media * 100:.1f}%): puede ser sombra, "
+            "agua profunda o un píxel oscuro. La comparación es poco fiable.")
+    if ranking:
+        if ranking[0]["combinada"] < _SIMILITUD_MINIMA:
+            avisos.append(
+                f"Ninguna referencia se parece bien (máximo {ranking[0]['combinada']:.0f}%): "
+                "el píxel puede ser una mezcla de cubiertas o no estar entre las referencias.")
+        elif len(ranking) > 1 and ranking[0]["combinada"] - ranking[1]["combinada"] < _MARGEN_CONCLUYENTE:
+            avisos.append(
+                f"Resultado poco concluyente: «{ranking[0]['nombre']}» y «{ranking[1]['nombre']}» "
+                f"se diferencian solo en {ranking[0]['combinada'] - ranking[1]['combinada']:.0f} puntos.")
+    return avisos
 
 
 class FirmaEspectralDialog(QDialog):
@@ -948,19 +1015,26 @@ class FirmaEspectralDialog(QDialog):
             alerta.setStyleSheet("color: #b45309; font-size: 10.5px;")
             layout.addWidget(alerta)
 
-        # --- Referencia más parecida (siempre calculada, ángulo espectral) ---
+        # --- Referencias más parecidas (forma SAM + brillo, siempre calculadas) ---
         bandas_ids = [b["id"] for b in BANDAS_S2]
-        similitudes = [(nombre, _similitud_sam(reflectancias, info["valores"], bandas_ids))
-                      for nombre, info in REFERENCIAS_FIRMA.items()]
-        similitudes.sort(key=lambda par: -par[1])
-        nombre_mejor, valor_mejor = similitudes[0]
-        lbl_similitud = QLabel(
-            f"Referencia más parecida: <b>{nombre_mejor}</b> "
-            f"({valor_mejor:.0f}% de similitud, ángulo espectral)")
+        ranking = _ranking_referencias(reflectancias, REFERENCIAS_FIRMA, bandas_ids)
+        partes = [f"{i}. <b>{r['nombre']}</b> ({r['combinada']:.0f}%)"
+                  for i, r in enumerate(ranking[:3], start=1)]
+        lbl_similitud = QLabel("Referencias más parecidas: " + " · ".join(partes))
         lbl_similitud.setTextFormat(Qt.TextFormat.RichText)
         lbl_similitud.setWordWrap(True)
         lbl_similitud.setStyleSheet("color: #2e7d32; font-size: 11px; font-weight: bold; padding-bottom: 2px;")
+        lbl_similitud.setToolTip(
+            "Similitud combinada = media geométrica de la forma (ángulo espectral, SAM) "
+            "y el brillo (error cuadrático medio) de la firma.\n\n"
+            + "\n".join(f"{r['nombre']}: forma {r['forma']:.0f}% · brillo {r['brillo']:.0f}% "
+                        f"· combinada {r['combinada']:.0f}%" for r in ranking))
         layout.addWidget(lbl_similitud)
+        for texto_aviso in _avisos_fiabilidad(reflectancias, ranking, bandas_ids):
+            lbl_aviso = QLabel("⚠ " + texto_aviso)
+            lbl_aviso.setWordWrap(True)
+            lbl_aviso.setStyleSheet("color: #b45309; font-size: 10.5px;")
+            layout.addWidget(lbl_aviso)
 
         # --- Botón para superponer referencias a la vista ---
         fila_ref = QHBoxLayout()
