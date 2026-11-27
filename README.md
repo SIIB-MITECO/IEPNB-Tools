@@ -71,7 +71,7 @@ Haz clic en la imagen para ver el funcionamiento del plugin en YouTube:
 - **Peticiones en segundo plano:** carga asíncrona y gestión de memoria con `QEventLoop`, tanto en los servicios WMS/WFS como en las consultas a Copernicus, para que QGIS no se quede congelado.
 - **Experiencia de usuario:** barra de progreso en la exportación de informes PDF, tablas con desplazamiento horizontal, logotipos nítidos en pantallas High-DPI y gráficas interactivas con zoom e inspección de valores.
 - **Autenticación segura:** las credenciales de Copernicus se guardan cifradas en el *Authentication Manager* de QGIS, nunca en texto plano.
-- **Catálogo de servicios:** **33 categorías** temáticas y **351 capas** WMS/WMTS indexadas y buscables desde la pestaña *Servicios Web*.
+- **Catálogo de servicios:** **33 categorías** temáticas y **360 capas** WMS/WMTS indexadas y buscables desde la pestaña *Servicios Web*.
 
 ---
 
@@ -158,7 +158,7 @@ Acceso directo a la API del Inventario Español de Especies Silvestres (EIDOS).
 
 ## 🌐 Módulo 4: Servicios Web
 
-Catálogo buscable de servicios WMS/WMTS: **33 categorías y 351 capas**, sin configurar conexiones ni sistemas de coordenadas.
+Catálogo buscable de servicios WMS/WMTS: **33 categorías y 360 capas**, sin configurar conexiones ni sistemas de coordenadas.
 
 | Prefijo | Ámbito | Contenido |
 | --- | --- | --- |
@@ -233,7 +233,7 @@ Para un punto y una **fecha aproximada**, el plugin busca la adquisición más d
 - **Línea temporal de imágenes disponibles:** una barra por cada imagen Sentinel-2 sobre tu punto, coloreada por su parte despejada (verde despejada, ámbar parcial, gris nublada). Se abre con una ventana de unos 6 meses centrada en la fecha (◀ ▶ para moverla, *Ver año completo* para todo el año). Al pasar el ratón ves fecha y % despejado, y al pinchar eliges ese día. Se carga en segundo plano; si Copernicus no responde, puedes elegir fecha igualmente.
 
 - **Fecha usada:** se indica cuál es, la diferencia con la pedida y la cobertura despejada en el punto (con aviso si es baja).
-- **Referencia más parecida:** compara tu firma con 7 firmas de referencia (*vegetación sana, vegetación seca (NPV), suelo desnudo, urbano/construido, quemado/carbón, agua y nieve*) usando el **ángulo espectral (SAM)**.
+- **Referencias más parecidas:** compara tu firma con 7 firmas de referencia (*vegetación sana, vegetación seca (NPV), suelo desnudo, urbano/construido, quemado/carbón, agua y nieve*) combinando la **forma** de la curva (ángulo espectral, SAM) y su **brillo** (error cuadrático medio). Muestra las 3 más parecidas y avisa cuando el resultado no es fiable (reflectancia muy baja, ninguna referencia se parece bien o dos casi empatadas). Al pasar el ratón ves el detalle de cada una.
 - **+ Comparar con referencia:** superpone una o varias de esas firmas en la gráfica.
 
 ### 4. Ver Imagen
@@ -273,6 +273,11 @@ Los datos proceden del programa **Copernicus** (ESA / Unión Europea), de acceso
 
 ## 🔄 Historial de versiones (Changelog)
 
+- **Versión 2.2:**
+  - **Catálogo:** en *EIKOS - Cambios Anuales de Vegetación*, las ganancias quedan solo para 2021 y 2024 (2022 y 2023 no están en el servicio); las pérdidas se mantienen todas.
+  - **Firma espectral:** la comparación con las referencias combina forma y brillo, muestra las 3 más parecidas y avisa cuando no es fiable (antes un píxel oscuro y plano podía salir como «nieve»).
+  - **Catálogo:** auditoría de servicios. Se elimina la capa de Hábitat Art. 12 (2007-2012), que ya no existe, y se completan las capas de *[IGN] PNOA Histórico* (PNOA10, LIDAR Expedita, Campo de Cartagena y huellas de vuelos): 360 capas en total.
+  - **Servicios Web:** el Vuelo Interministerial (1973-1986) se carga ahora con EPSG:25830 y estilo `default`, como al añadirlo a mano en QGIS, y se visualiza correctamente.
 - **Versión 2.1.4:**
   - **Identificación:** corregido el agrupamiento de resultados (municipios por provincia y provincias por CCAA, y también ENP, Red Natura 2000… por figura), que hacía perder entidades en el corte, el informe y el CSV. Descartados los *minicruces* con colindantes.
   - **Catálogo:** la categoría «Mapa Forestal Español (Foto Fija MFE)» pasa a llamarse «Mapa Forestal de España (MFE)».
